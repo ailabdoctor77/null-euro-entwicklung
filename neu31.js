@@ -1,0 +1,31 @@
+/* ---- 3.3: Mehr Gefühl bei Geräten: Partikel, schwebende Zahlen, Leuchten ---- */
+const FXF={chill:'fxBlau',energie:'fxGold',fress:'fxGold',kicher:'fxPink',fokus:'fxBlau',euph:'fxPink',kribbel:'fxGruen',schlaf:'fxBlau',kreativ:'fxPink',laber:'fxGold',frost:'fxWeiss',zeit:'fxBlau',kopf:'fxPink',glitzer:'fxWeiss',rakete:'fxGold',wolke:'fxWeiss'};
+function fxBurst(n,x,y,z,k,o={}){if(typeof kTeile==='undefined'||kTeile.length>260)return;if(n!=='tropfen'&&n!=='fxErde')fxGlanz(x,y,z,n,Math.max(2,Math.round(k/4)),o.gs||1);const sp=o.v??1.2,up=o.up??1.4;for(let i=0;i<k;i++){const a=Math.random()*6.283,v=sp*(.35+Math.random()*.65);kTeile.push({n,x:x+(Math.random()-.5)*(o.r??.12),y:y+(Math.random()-.5)*.06,z:z+(Math.random()-.5)*(o.r??.12),vx:Math.sin(a)*v,vy:up*(.5+Math.random()*.8),vz:Math.cos(a)*v,t:(o.t??.9)*(.6+Math.random()*.6),h:Math.random()*6,s:o.s??1,schw:o.schw})}}
+const FXC={fxGold:[1.4,1.0,.25],fxGruen:[.35,1.3,.4],fxBlau:[.35,.8,1.5],fxPink:[1.5,.4,1.1],fxWeiss:[1.3,1.3,1.4],tropfen:[.35,.8,1.5],blaettchen:[.35,1.3,.4],fxErde:[.6,.45,.25]};
+function fxGlanz(x,y,z,farbe,k=4,s=1){if(typeof kTeile==='undefined')return;const c=FXC[farbe]||farbe;for(let i=0;i<k;i++)kTeile.push({n:'glanz',x:x+(Math.random()-.5)*.25,y:y+(Math.random()-.5)*.15,z:z+(Math.random()-.5)*.25,vx:(Math.random()-.5)*.2,vy:.25+Math.random()*.3,vz:(Math.random()-.5)*.2,t:.7+Math.random()*.4,h:0,s:s*(.8+Math.random()*.6),c})}
+function fxDampf(x,y,z,k=3,s=.5){if(typeof kTeile==='undefined')return;for(let i=0;i<k;i++)kTeile.push({n:'dampf',x:x+(Math.random()-.5)*.15,y,z:z+(Math.random()-.5)*.15,vx:(Math.random()-.5)*.15,vy:.45+Math.random()*.25,vz:(Math.random()-.5)*.15,t:1+Math.random()*.6,h:Math.random()*6,s})}
+/* schwebende Schrift über einem Punkt in der Welt */
+const fxL=[];function fxText(t,x,y,z,farbe){let box=document.getElementById('fxl');if(!box){box=document.createElement('div');box.id='fxl';document.body.append(box)}const e=document.createElement('div');e.className='fxt';e.textContent=t;e.style.color=farbe||'#fff';box.append(e);fxL.push({e,x,y,z,t:0});if(fxL.length>6){const a=fxL.shift();a.e.remove()}}
+function fxZeigen(dt){if(!fxL.length)return;const M=G&&G.V&&G.V.M;for(let i=fxL.length-1;i>=0;i--){const f=fxL[i];f.t+=dt;if(f.t>1.9||!M){f.e.remove();fxL.splice(i,1);continue}const y=f.y+f.t*.35,cx=M[0]*f.x+M[4]*y+M[8]*f.z+M[12],cy=M[1]*f.x+M[5]*y+M[9]*f.z+M[13],cw=M[3]*f.x+M[7]*y+M[11]*f.z+M[15];if(cw<=.1){f.e.style.opacity=0;continue}const sx=(cx/cw*.5+.5)*innerWidth,sy=(1-(cy/cw*.5+.5))*innerHeight,a=f.t<.15?f.t/.15:f.t>1.4?Math.max(0,(1.9-f.t)/.5):1;f.e.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-50%) scale('+(f.t<.15?.6+f.t/.15*.5:1.1-Math.min(.1,(f.t-.15)*.3))+')';f.e.style.opacity=a}}
+const tuetenAlle=()=>{let n=0;try{for(const W of[lager(),vorrat_()])for(const k in W)n+=W[k].n||0}catch(e){}return n};
+function fxNach(ms,f){setTimeout(()=>{try{f()}catch(e){}},window.TEST?1:ms)}
+/* Was bei welcher Aktion passiert */
+function fxAktion(t,i,p){const T=i>=0?TOPF(i):null,tx=T?T.x:p?p[0]:held.x+Math.sin(held.h)*.5,tz=T?T.z:p?p[2]:held.z+Math.cos(held.h)*.5,ty=T?T.y+.35:p?p[1]:1.2;
+ if(t==='GIESSEN')fxNach(700,()=>{fxBurst('tropfen',tx,ty,tz,12,{v:.7,up:1.2,t:.8});fxBurst('fxBlau',tx,ty+.1,tz,8,{v:.4,up:.8,t:1});fxText('💧 Gegossen',tx,ty+.4,tz,'#8fd8ff')});
+ else if(t==='ERNTEN')fxNach(900,()=>{fxBurst('blaettchen',tx,ty+.2,tz,14,{v:1,up:1.6,t:1.1});fxBurst('fxGold',tx,ty+.25,tz,14,{v:.8,up:1.4,t:1.2});fxText('🌿 Geerntet',tx,ty+.5,tz,'#9cf09c');try{piep(1320,.05,.06);setTimeout(()=>piep(1760,.06,.06),90)}catch(e){}});
+ else if(t==='PFLANZEN')fxNach(600,()=>{fxBurst('fxErde',tx,ty,tz,10,{v:.6,up:1,t:.8,schw:1});fxBurst('fxGruen',tx,ty+.05,tz,8,{v:.3,up:.9,t:1.1});fxText('🌱 Gepflanzt',tx,ty+.4,tz,'#b8f08a')});
+ else if(t==='PFLEGEN')fxNach(700,()=>{fxBurst('fxGruen',tx,ty+.2,tz,12,{v:.5,up:1,t:1.1});fxBurst('blaettchen',tx,ty+.25,tz,5,{v:.6,up:1,t:.9});fxText('✂️ Gepflegt',tx,ty+.45,tz,'#b8f08a')});
+ else if(/^D/.test(t))fxNach(700,()=>{fxBurst('fxGold',tx,ty+.05,tz,10,{v:.4,up:.9,t:1});fxBurst('fxErde',tx,ty,tz,6,{v:.4,up:.8,schw:1});fxText('✨ Gedüngt',tx,ty+.4,tz,'#ffd25a')});
+ else if(t==='AUFHÄNGEN'||t==='ABNEHMEN')fxNach(600,()=>{const x=held.x+Math.sin(held.h)*.45,z=held.z+Math.cos(held.h)*.45;fxBurst('blaettchen',x,1.55,z,7,{v:.5,up:.6,t:1});if(t==='ABNEHMEN')fxText('🍂 Trocken',x,1.9,z,'#ffcf8a')});
+ else if(t==='VERPACKEN'){const n0=tuetenAlle();fxNach(1500,()=>{const B=ORTE.keller_bank,x=B?B.x:held.x,z=B?B.z:held.z,d=tuetenAlle()-n0;fxBurst('fxWeiss',x,1.05,z,12,{v:.6,up:1.2,t:1});if(d>0)fxText('📦 +'+d+' Tüten',x,1.4,z,'#fff')})}
+}
+/* Aktionen im Keller einwickeln */
+let fx31=0;function fxInit(){if(fx31||typeof kellerAktion!=='function'||typeof laeuft==='undefined'||!laeuft)return;fx31=1;
+ const ka=kellerAktion;kellerAktion=function(nah){const a=ka.apply(this,arguments);if(a&&a.f&&!a.fx){const f=a.f,i=(['GIESSEN','ERNTEN','PFLANZEN','PFLEGEN'].includes(a.t)||/^D/.test(a.t))?topfNah():-1;a.f=function(){try{fxAktion(a.t,i,a.p)}catch(e){}return f.apply(this,arguments)};a.fx=1}return a};
+ try{const mx=mixen;mixen=function(k,z){const r=mx.apply(this,arguments);if(r&&typeof r==='object'){const W_=gerW('misch'),x=W_.x,y=1.25,zz=W_.z,e=r.m.eff;fxBurst(FXF[e[e.length-1]]||'fxPink',x,y,zz,16,{v:.5,up:1.4,t:1.3});fxBurst(FXF[e[0]]||'fxBlau',x,y,zz,8,{v:.4,up:1.2,t:1.1});fxDampf(x,y+.1,zz,5,.6);fxText((r.neu?'✨ ':'🧪 ')+r.m.n,x+.3,y+.5,zz,'#ffb3ec')}return r}}catch(e){}
+ try{const lb=labStart;labStart=function(){const r=lb.apply(this,arguments);if(!r||typeof r!=='string'){const L_=gerW('labor');fxDampf(L_.x,1.3,L_.z,8,.7);fxBurst('fxGold',L_.x,1.2,L_.z,10,{v:.4,up:1,t:1});fxText('⚗️ Labor läuft',L_.x,1.7,L_.z,'#ffd25a')}return r}}catch(e){}}
+/* Geräte, die gerade arbeiten, sieht man auch: Dampf am Labor */
+let fxT=0,fxLast=0;function fxTakt(){const now=performance.now(),dt=Math.min(.1,(now-(fxLast||now))/1000);fxLast=now;try{fxZeigen(dt)}catch(e){}
+ if(typeof laeuft==='undefined'||!laeuft||typeof raum!=='function'||raum()!=='keller')return;fxT+=dt;if(fxT<.45)return;fxT=0;try{if(gerDa('labor')&&lab_().j){const L_=gerW('labor');fxDampf(L_.x,1.25,L_.z,1,.45)}}catch(e){}}
+(function fxLoop(){fxTakt();requestAnimationFrame(fxLoop)})();
+setInterval(()=>{try{fxInit()}catch(e){}},1000);

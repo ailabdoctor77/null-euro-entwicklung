@@ -1,0 +1,2 @@
+/* ---- 3.7: Nebenraum als begehbare Erweiterung ---- */
+setInterval(()=>{try{if(typeof S==='undefined'||!S||typeof laeuft==='undefined'||!laeuft||!hatA('neben'))return;if((S.nebP||0)<2){S.nebP=2;while(beet().length<16+NEBT.length)beet().push({});try{speichern()}catch(e){}if(!S.nebB){S.nebB=1;banner('Nebenraum offen','Links im Keller ist die Wand raus: 12 Töpfe mit Tropfbewässerung')}}for(let i=16;i<beet().length;i++){const b=beet()[i];if(b&&b.g!==undefined&&b.g<1)b.w=1}}catch(e){}},1000);
